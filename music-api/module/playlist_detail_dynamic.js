@@ -1,4 +1,4 @@
-// 初始化名字
+// 歌单动态信息
 
 module.exports = (query, request) => {
   const data = {
