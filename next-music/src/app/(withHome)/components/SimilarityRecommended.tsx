@@ -99,9 +99,9 @@ const SimilarityRecommended: FC<Props> = (props) => {
 
   return (
     <>
-      <div className="flex  items-center  px-[24px]">{renderTop()}</div>
+      <div className="flex  items-center  px-[16px]">{renderTop()}</div>
 
-      <div className="scrollbar-hide overflow-x-scroll  px-[24px]">
+      <div className="scrollbar-hide overflow-x-scroll  px-[16px]">
         <div className="flex gap-8   flex-nowrap">
           {data.map((item) => {
             return (
@@ -121,7 +121,7 @@ const SimilarityRecommended: FC<Props> = (props) => {
                         )}
                         {d?.subTitle ? (
                           <div className="flex items-center gap-2">
-                            <span className=" text-10 bg-[#F2E4E9] text-[#D92D42] rounded-[6px] px-4">
+                            <span className=" text-10 bg-[#EED4D6] text-[#E13736] opacity-[0.8] rounded-[6px] px-4">
                               {d?.subTitle}
                             </span>
                             <span className=" line-clamp-1 text-12">{d?.artists}</span>
