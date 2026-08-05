@@ -5,8 +5,6 @@ on:
     types: [created]
   pull_request_review_comment:
     types: [created]
-  issues:
-    types: [opened]
 
 permissions:
   contents: write
@@ -51,4 +49,5 @@ jobs:
         with:
           model: opencode/deepseek-v4-flash-free
           use_github_token: true
-          prompt: ${{ secrets.OPENCODE_PROMPT }}
+          prompt: |
+            ${{ secrets.OPENCODE_PROMPT }}
