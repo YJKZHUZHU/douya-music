@@ -1,0 +1,193 @@
+/** @format */
+
+@import "src/theme/utils";
+
+.home {
+  // height: 100%;
+  // overflow: hidden;
+
+  :global(.ant-pro-sider-logo) {
+    padding: 0;
+  }
+
+  :global(.ant-layout) {
+    background-color: white;
+  }
+
+  :global(.ant-layout-sider) {
+    padding-bottom: 90px;
+  }
+
+  :global(.ant-pro-layout-container) {
+    overflow-x: scroll;
+  }
+
+  .collapsed {
+    cursor: pointer;
+    font-size: 16px;
+    width: 36px;
+  }
+
+  &._homeDiff {
+    main {
+      margin-bottom: 20px;
+    }
+
+    :global(.ant-layout-sider) {
+      padding-bottom: 0;
+    }
+  }
+
+  main {
+    display: flex;
+    width: 100%;
+    position: relative;
+    background: var(--body-bgcolor);
+    color: var(--font-color);
+    position: relative;
+    margin: 0;
+    padding: 24px 36px;
+    margin-bottom: 90px;
+    overflow-y: scroll;
+
+    .drawer {
+      z-index: 1001;
+    }
+  }
+
+
+  @keyframes move {
+    0% {
+      transform: translate(-200px, -200px) rotate(45deg);
+    }
+
+    100% {
+      transform: translate(200px, 200px) rotate(45deg);
+    }
+  }
+}
+
+:global {
+
+  //进场前的瞬间
+  ._song_list_an-enter,
+  ._song_list_an-appear {
+    opacity: 0;
+  }
+
+  //进场过程中
+  ._song_list_an-enter-active,
+  ._song_list_an-appear-active {
+    opacity: 1;
+    transition: opacity 2000ms;
+  }
+
+  //进场之后
+  ._song_list_an-enter-done {
+    opacity: 1;
+  }
+
+  //离开前的瞬间
+  ._song_list_an-exit {
+    opacity: 1;
+  }
+
+  //离开过程中
+  ._song_list_an-exit-active {
+    opacity: 0;
+    transition: opacity 2000ms;
+  }
+
+  //离开后
+  ._song_list_an-exit-done {
+    opacity: 0;
+  }
+
+  //进场前的瞬间
+  ._favorite_list_an-enter,
+  ._favorite_list_an-appear {
+    opacity: 0;
+  }
+
+  //进场过程中
+  ._favorite_list_an-enter-active,
+  ._favorite_list_an-appear-active {
+    opacity: 1;
+    transition: opacity 2000ms;
+  }
+
+  //进场之后
+  ._favorite_list_an-enter-done {
+    opacity: 1;
+  }
+
+  //离开前的瞬间
+  ._favorite_list_an-exit {
+    opacity: 1;
+  }
+
+  //离开过程中
+  ._favorite_list_an-exit-active {
+    opacity: 0;
+    transition: opacity 2000ms;
+  }
+
+  //离开后
+  ._favorite_list_an-exit-done {
+    opacity: 0;
+  }
+}
+
+._footer {
+
+  @include fix-footer(80px);
+  background-color: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 20px;
+
+
+  .musicInfo {
+
+
+    .pictureInfo {
+
+
+      &::after {
+        content: "";
+        height: 150%;
+        width: 30px;
+        background: var(--surface);
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        margin: auto;
+        opacity: 0.6;
+        filter: blur(6px);
+        animation: move 1s infinite ease-out;
+      }
+
+      &:hover {
+        .full {
+          opacity: 0.5;
+        }
+      }
+
+
+      .full {
+        @include center();
+        font-size: 50px;
+        color: #ffffff;
+        opacity: 0;
+      }
+
+
+    }
+
+
+  }
+
+
+}

@@ -1,0 +1,216 @@
+/** @format */
+/* ============================================================================
+ * 主题设置生效层（由 @/help/theme 设置的 html[data-theme] / html[data-glass] /
+ * CSS 变量驱动）。既有页面大量使用 Tailwind 任意值色（bg-[#ffffff] 等），
+ * 这里在深色外观下做「字面量 → token」映射覆盖，避免逐文件改造 300+ 处硬编码色。
+ * ========================================================================== */
+
+/* 环境光色标注册成可动画的自定义属性：封面换色时才能平滑过渡而不是硬切。
+   不支持 @property 的浏览器会忽略这段，退化为直接换色，不影响功能。 */
+@property --amb1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(79, 124, 255, 0.14);
+}
+@property --amb2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(79, 124, 255, 0.14);
+}
+
+:root {
+  /* 主题色（applyThemeToDom 会覆写） */
+  --accent: #169987;
+  --accent2: #3fc7b4;
+  --accent-grad: linear-gradient(135deg, #169987, #3fc7b4);
+
+  /* 圆角（紧凑 / 标准 / 圆润 三档） */
+  --r-s: 6px;
+  --r-m: 10px;
+  --r-l: 14px;
+
+  /* 动效缓动：与主题切换同一条减速曲线，大面积位移用它才不显得生硬 */
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* 切歌时封面取色平滑呼吸 */
+  transition: --amb1 900ms var(--ease-apple), --amb2 900ms var(--ease-apple);
+
+  /* 毛玻璃 */
+  --glass-blur: 34px;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 58%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  /* 环境光晕（玻璃面背后要有可模糊的内容，观感才成立） */
+  --amb1: color-mix(in srgb, var(--accent) 15%, transparent);
+  --amb2: rgba(79, 124, 255, 0.14);
+
+  /* 浅色面 */
+  --content-bg: #f2f1f6;
+  --surface: #ffffff;
+  --surface-2: #f9f9f9;
+  /* 左列侧边栏专用面：浅色下比顶栏(--surface)深一档，避免两侧同色糊成一片 */
+  --side-bg: #edeaf4;
+  --side-glass-bg: rgba(240, 238, 246, 0.72);
+  /* 顶部工具条专用面：浅色下与内容区同色，右列上下一体不割裂；深色维持略亮的浮层感 */
+  --top-bg: var(--content-bg);
+  /* 顶栏玻璃态底色：浅色用内容区色的半透明版，玻璃开启时也与内容区同色系、只多一丝通透 */
+  --top-glass-bg: rgba(242, 241, 246, 0.72);
+  --hover-bg: #eeeff0;
+  --text-strong: #262626;
+  --text-brand: #363d62;
+  --text-2: #535353;
+  --text-sub: #888888;
+  --text-mute: #bababd;
+  --border-weak: #f0f0f0;
+}
+
+html[data-theme="dark"] {
+  --content-bg: #16171b;
+  --surface: #1f2024;
+  --surface-2: #26272c;
+  /* 深色下侧栏反过来比顶栏更暗一档，维持同样的层次 */
+  --side-bg: #1a1b20;
+  --side-glass-bg: rgba(23, 24, 28, 0.68);
+  --top-bg: var(--surface);
+  /* 深色顶栏玻璃保持原 --glass-bg（surface 半透明）的浮层感，不做调整 */
+  --top-glass-bg: rgba(31, 32, 36, 0.62);
+  --hover-bg: #2c2d33;
+  --text-strong: #e8e9ee;
+  --text-brand: #dfe1ee;
+  --text-2: #b4b6c2;
+  --text-sub: #a0a2ae;
+  --text-mute: #7c7e8a;
+  --border-weak: #2c2d33;
+  --glass-bg: rgba(31, 32, 36, 0.62);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 58%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --amb1: color-mix(in srgb, var(--accent) 26%, transparent);
+  --amb2: rgba(79, 124, 255, 0.2);
+  color-scheme: dark;
+}
+
+/* 环境光晕层：铺在应用最底层，供顶部 / 侧边栏 / 播放条的玻璃面模糊采样 */
+.app-amb {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(72% 52% at 88% -8%, var(--amb1), transparent 62%),
+    radial-gradient(50% 42% at -10% 32%, var(--amb2), transparent 60%),
+    radial-gradient(64% 58% at 2% 110%, var(--amb2), transparent 60%);
+}
+
+/* ---------- 深色外观下的既有着色类映射（只影响 data-theme=dark） ---------- */
+html[data-theme="dark"] {
+  /* 面 */
+  .bg-\[\#ffffff\],
+  .bg-white {
+    background-color: var(--surface) !important;
+  }
+
+  .bg-\[\#F9F9F9\],
+  .bg-\[\#f9f9f9\],
+  .bg-\[\#F2F2F2\],
+  .bg-\[\#F7F9F9\] {
+    background-color: var(--surface-2) !important;
+  }
+
+  .bg-\[\#F2F1F6\] {
+    background-color: var(--content-bg) !important;
+  }
+
+  .bg-\[\#e6e5e6\] {
+    background-color: var(--hover-bg) !important;
+  }
+
+  /* 悬浮面 */
+  .hover\:bg-\[\#EEEFF0\]:hover,
+  .hover\:bg-\[\#E2E2E4\]:hover,
+  .hover\:bg-\[\#ecedee\]:hover,
+  .hover\:bg-\[\#EDEDEF\]:hover,
+  .hover\:bg-\[\#F0F0F1\]:hover {
+    background-color: var(--hover-bg) !important;
+  }
+
+  /* 正文 / 标题字 */
+  .text-\[\#262626\],
+  .text-\[\#262727\],
+  .text-\[\#272728\],
+  .text-\[\#282828\],
+  .text-\[\#262627\],
+  .text-\[\#272828\],
+  .text-\[\#000000\],
+  .text-\[\#333333\],
+  .hover\:text-\[\#000000\]:hover,
+  .hover\:text-\[\#010302\]:hover,
+  .hover\:text-\[\#262626\]:hover {
+    color: var(--text-strong) !important;
+  }
+
+  .text-\[\#363D62\] {
+    color: var(--text-brand) !important;
+  }
+
+  /* 次级字 */
+  .text-\[\#888888\],
+  .text-\[\#878888\],
+  .text-\[\#818182\],
+  .text-\[\#868787\],
+  .text-\[\#535353\],
+  .text-\[\#535454\],
+  .text-\[\#7D829E\] {
+    color: var(--text-sub) !important;
+  }
+
+  .text-\[\#BABABD\],
+  .text-\[\#B0B2B2\],
+  .text-\[\#B2B2B2\],
+  .text-\[\#B0B0B2\] {
+    color: var(--text-mute) !important;
+  }
+
+  /* 链接蓝 */
+  .text-\[\#406A9F\],
+  .hover\:text-\[\#0E43A1\]:hover {
+    color: var(--accent) !important;
+  }
+}
+
+/* ---------- 毛玻璃面：开关打开时对标记了 .glass-surface 的容器生效 ----------
+   左列 / 顶部工具条也统一走这里，跟随主题设置里的毛玻璃开关 ---------- */
+html[data-glass="on"] .glass-surface {
+  background-color: var(--glass-bg) !important;
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  box-shadow: var(--glass-edge);
+}
+
+/* 侧栏玻璃面：与 .glass-surface 叠加使用，仅把底色换成更深的 --side-glass-bg，
+   同特异性、定义在后，级联覆盖生效；模糊/高光/描边继续继承上面的规则 */
+html[data-glass="on"] .glass-side {
+  background-color: var(--side-glass-bg) !important;
+}
+
+/* 顶栏玻璃面：同理只换底色。浅色下取内容区色的半透明版，
+   开启毛玻璃时顶栏与内容区同色系不割裂；深色下与通用玻璃底色一致 */
+html[data-glass="on"] .glass-top {
+  background-color: var(--top-glass-bg) !important;
+}
+
+/* 主题/取色变化时给一段颜色过渡（470ms 后由 JS 移除，见 help/theme.ts） */
+body.theme-anim,
+body.theme-anim *,
+body.theme-anim *::before,
+body.theme-anim *::after {
+  transition: background-color 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    color 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    fill 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    stroke 0.38s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+/* 强调色滚动条 */
+::-webkit-scrollbar-thumb {
+  background-color: var(--accent) !important;
+}

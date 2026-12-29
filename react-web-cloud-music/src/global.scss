@@ -1,0 +1,243 @@
+/** @format */
+
+@import "src/theme/utils";
+@import "src/theme/variables";
+@import "src/theme/tokens";
+// video-react 样式与 iconfont 已从全局移除：
+// - video-react 只在 video-detail / mv-detail 两个页面用到，改由页面侧 bare import，随异步 chunk 出 CSS
+// - iconfont 全仓 0 引用（图标统一走 @ant-design/icons），内联的 base64 字体属纯浪费
+// 注意：新增全局第三方样式请建 xxx.global.scss 并用 `import "./x.global.scss"`（无绑定名）引入，
+// umi 的 autoCSSModules 只给带绑定名的样式导入加 ?modules，bare import 才不会被 hash 类名。
+
+html,
+body,
+#root {
+  height: 100%;
+  min-width: 1440px;
+}
+
+body {
+  margin: 0;
+  color: var(--font-color);
+}
+
+p {
+  margin-bottom: 1em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+b {
+  color: var(--font-color);
+}
+
+ul,
+li,
+dl,
+dt {
+  list-style: none;
+  margin: 0;
+}
+
+a {
+  color: var(--font-color);
+
+  :hover {
+    color: var(--tab-item-active-color);
+  }
+}
+
+img {
+  border-radius: 5px;
+}
+
+.center img {
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.center .slick-center img {
+  opacity: 1;
+  -ms-transform: scale(1.08);
+  transform: scale(1.08);
+}
+
+#root {
+  background: var(--body-bgcolor);
+}
+
+i,
+em {
+  font: inherit !important;
+}
+
+.playerWrapper {
+  // overflow: hidden;
+  // height: 370px;
+  // position: relative;
+  mask-image: linear-gradient(
+    180deg,
+    hsla(0, 0%, 100%, 0) 0,
+    hsla(0, 0%, 100%, 0.6) 15%,
+    #fff 25%,
+    #fff 75%,
+    hsla(0, 0%, 100%, 0.6) 85%,
+    hsla(0, 0%, 100%, 0)
+  );
+}
+
+// 滚动条
+::-webkit-scrollbar-track {
+  background-color: var(--menu-bgcolor);
+}
+
+// ::-webkit-scrollbar {
+//   width: 2px;
+//   height: 2px;
+//   background-color: #00A799;
+// }
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--accent);
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+//antd
+.ant-progress-bg {
+  height: 3px !important;
+}
+
+.ant-table-small {
+  border: none !important;
+}
+
+.ant-table-small > .ant-table-content > .ant-table-body {
+  margin: 0 !important;
+}
+
+// 顶部加载效果样式充值
+#nprogress .bar {
+  background: var(--font-color) !important; //自定义颜色
+}
+
+// .ant-descriptions-item-label {
+//   flex: none !important;
+// }
+
+// .video-react {
+//   border-radius: 5px;
+// }
+
+// .video-react-control-bar {
+//   border-radius: 5px;
+// }
+
+// .video-react .video-react-volume-level {
+//   left: -2px !important;
+// }
+.video-react-video {
+  border-radius: 15px !important;
+}
+
+.ant-menu-vertical .ant-menu-item,
+.ant-menu-vertical-left .ant-menu-item,
+.ant-menu-vertical-right .ant-menu-item,
+.ant-menu-inline .ant-menu-item,
+.ant-menu-vertical .ant-menu-submenu-title,
+.ant-menu-vertical-left .ant-menu-submenu-title,
+.ant-menu-vertical-right .ant-menu-submenu-title,
+.ant-menu-inline .ant-menu-submenu-title {
+  margin-top: 0 !important;
+}
+
+/* ==========================================================================
+   播放器动效
+   面板 / 抽屉这类大面积位移，用较长时长 + 减速曲线；
+   Tailwind 默认的 150ms 线性过渡在这个尺度上会显得生硬。
+   ========================================================================== */
+/* 沉浸面板内的封面动态色：AmbientCover 把取色写进 --amb1/--amb2，
+   这里在歌词与封面背后再铺一层，让整块面板跟着当前歌曲变主题。
+   面板自身是不透明面，全局 .app-amb 透不进来，所以要在面板内单独铺。 */
+.player-amb {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 62% at 22% 42%, var(--amb1), transparent 66%),
+    radial-gradient(64% 70% at 88% 88%, var(--amb2), transparent 64%),
+    radial-gradient(50% 50% at 70% 8%, var(--amb1), transparent 62%);
+}
+
+.motion-panel {
+  transition: transform 420ms var(--ease-apple), opacity 300ms var(--ease-apple);
+}
+
+.motion-drawer {
+  transition: height 360ms var(--ease-apple);
+}
+
+.motion-arm {
+  transition: transform 500ms var(--ease-apple);
+}
+
+.motion-lyric {
+  transition: opacity 320ms var(--ease-apple), filter 320ms var(--ease-apple),
+    font-size 320ms var(--ease-apple), color 320ms var(--ease-apple);
+}
+
+/* 进度每 300ms 回写一次，等时长的线性过渡把台阶抹平成连续推进 */
+.motion-progress {
+  transition: width 300ms linear;
+}
+
+@keyframes cover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cover-in {
+  animation: cover-in 420ms var(--ease-apple) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fade-in 320ms var(--ease-apple) both;
+}
+
+/* 系统开了「减少动态效果」就全部关掉，只保留状态切换本身 */
+@media (prefers-reduced-motion: reduce) {
+  .motion-panel,
+  .motion-drawer,
+  .motion-arm,
+  .motion-lyric,
+  .motion-progress {
+    transition: none !important;
+  }
+
+  .cover-in,
+  .fade-in {
+    animation: none !important;
+  }
+}

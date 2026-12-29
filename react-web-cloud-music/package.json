@@ -1,0 +1,60 @@
+{
+  "private": true,
+  "sideEffects": [
+    "*.css",
+    "*.scss",
+    "*.less",
+    "./src/global.ts",
+    "./src/app.ts",
+    "./src/loading.tsx",
+    "./src/.umi/**",
+    "./src/.umi-production/**"
+  ],
+  "scripts": {
+    "build": "max build",
+    "postinstall": "max setup",
+    "start": "max dev",
+    "test": "umi test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "@vercel/analytics": "^1.2.2",
+    "ahooks": "^2.10.0",
+    "antd": "^6.7.4",
+    "classnames": "^2.2.6",
+    "dayjs": "^1.11.10",
+    "http-proxy-middleware": "^2.0.6",
+    "lodash-es": "^4.17.21",
+    "md5": "^2.3.0",
+    "nprogress": "^0.2.0",
+    "qrcode.react": "^1.0.1",
+    "qs": "^6.12.0",
+    "rc-virtual-list": "^3.11.5",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-draggable": "^4.4.3",
+    "react-player": "^2.9.0",
+    "video-react": "^0.16.0",
+    "zustand": "^4.5.2"
+  },
+  "devDependencies": {
+    "@types/lodash-es": "^4.17.12",
+    "@types/md5": "^2.3.5",
+    "@types/node": "^20.11.30",
+    "@types/nprogress": "^0.2.0",
+    "@types/qrcode.react": "^1.0.1",
+    "@types/qs": "^6.9.1",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@umijs/max": "^4.7.46",
+    "babel-plugin-transform-remove-console": "^6.9.4",
+    "prettier": "^2",
+    "tailwindcss": "^3",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@9.15.9+sha512.68046141893c66fad01c079231128e9afb89ef87e2691d69e4d40eee228988295fd4682181bae55b58418c3a253bde65a505ec7c5f9403ece5cc3cd37dcf2531"
+}

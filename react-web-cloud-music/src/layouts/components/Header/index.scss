@@ -1,0 +1,183 @@
+/** @format */
+
+@import "src/theme/utils";
+
+$logoPath: "../../../assets/topbar.png";
+$lvBackground: "../../../assets/mylevel.png";
+$bgPath: "../../../assets/xuebi.png";
+$qrCodePath: "../../../assets/login/qr_login_icon.png";
+
+header,
+._header {
+  // display: flex;
+  // align-items: center;
+  // padding: 0 36px 0 0;
+
+  :global(.ant-select-selector) {
+    background-color: var(--surface-2) !important;
+    border: none !important;
+    border-radius: 1000px;
+  }
+
+  .logo {
+    margin-right: 130px;
+    min-width: 174px;
+
+    img {
+      height: 65px;
+    }
+  }
+
+  .routerBtn {
+    flex-basis: 100px;
+  }
+
+  .skin {
+    width: 200px;
+    font-size: 18px;
+  }
+
+  .name {
+    margin-left: 8px;
+    font-size: 12px;
+    margin-right: 8px;
+    font: inherit;
+  }
+
+  .inputSearch {
+    width: 530px;
+    margin-right: 24px;
+  }
+
+  .addSongList {
+    // flex: 1;
+  }
+
+  .user {
+    cursor: pointer;
+    text-align: right;
+
+    :global(.ant-popover-inner-content) {
+      padding: 0;
+    }
+  }
+
+  .down {
+    color: var(--header-font-color);
+    margin-top: 7px;
+  }
+}
+
+.show {
+  display: none;
+}
+
+.themePop {
+  .theme {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+
+      .com {
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+
+        &.black {
+          background-color: rgb(32, 32, 32);
+        }
+
+        &.shallow {
+          background-color: rgb(246, 246, 246);
+          border: 1px solid rgb(235, 234, 234);
+        }
+
+        &.red {
+          background-color: rgb(211, 58, 49);
+        }
+      }
+    }
+  }
+}
+
+// 登录
+
+._login {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 0 50px;
+
+  .switchQrCode {
+    position: absolute;
+    right: -22px;
+    bottom: -24px;
+    width: 52px;
+    height: 52px;
+    background-image: url($qrCodePath);
+    background-size: contain;
+    cursor: pointer;
+  }
+
+  .loginTypeBtn {
+    margin-top: 20px;
+  }
+
+  .pattern {
+    width: 100%;
+  }
+
+  .img {
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .form {
+    width: 100%;
+  }
+
+  .other {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    cursor: pointer;
+    margin-top: 12px;
+    // &:hover {
+    //   color: #ca4841;
+    // }
+  }
+}
+
+.addSongListForm {
+  .title {
+    width: 100%;
+    cursor: move;
+  }
+
+  // 弹窗打开时焦点陷阱会把初始焦点给第一个可聚焦元素（右上角关闭按钮），
+  // 其 :focus/:focus-visible 的底色+描边看着像被高亮；输入框已 autoFocus 抢焦点，这里再兜底清掉视觉态
+  :global(.ant-modal-close),
+  :global(.ant-modal-close:focus),
+  :global(.ant-modal-close:focus-visible),
+  :global(.ant-modal-close:active) {
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .content {
+    width: 100%;
+
+    :global(.ant-space-item) {
+      &:nth-child(3) {
+        text-align: center;
+      }
+    }
+  }
+}
