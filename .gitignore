@@ -1,0 +1,14 @@
+# dependencies
+node_modules/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# local env files
+.env.local
+.env.*.local
+
+# misc
+.DS_Store

@@ -1,0 +1,15 @@
+packages:
+  - apps/web
+  - apps/mobile
+  - apps/music-api
+  - packages/*
+
+# 下面两项原样搬自 music-api/pnpm-workspace.yaml（该文件并入本文件后已删除）。
+# 它们是 pnpm 10+ 才识别的字段，当前固定的 pnpm 9.15.9 会忽略；
+# 保留在这里是为了将来升级 pnpm 时不丢失 music-api 的安装配置。
+allowBuilds:
+  core-js: true
+  es5-ext: true
+
+minimumReleaseAgeExclude:
+  - '@neteasecloudmusicapienhanced/unblockmusic-utils@0.4.2'

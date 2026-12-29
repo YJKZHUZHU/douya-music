@@ -1,0 +1,19 @@
+{
+  "name": "douya-music",
+  "private": true,
+  "description": "豆芽音乐 monorepo：Web 端（umi）、移动端（Next.js）和网易云音乐 API 服务",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@9.15.9+sha512.68046141893c66fad01c079231128e9afb89ef87e2691d69e4d40eee228988295fd4682181bae55b58418c3a253bde65a505ec7c5f9403ece5cc3cd37dcf2531",
+  "scripts": {
+    "dev": "pnpm --parallel --filter web --filter @neteasecloudmusicapienhanced/api dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:mobile": "pnpm --filter mobile dev",
+    "dev:api": "pnpm --filter @neteasecloudmusicapienhanced/api dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "check:hoist": "node scripts/check-hoist-conflicts.js"
+  }
+}

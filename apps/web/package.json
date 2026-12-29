@@ -1,4 +1,5 @@
 {
+  "name": "web",
   "private": true,
   "sideEffects": [
     "*.css",
@@ -12,6 +13,7 @@
   ],
   "scripts": {
     "build": "max build",
+    "dev": "max dev",
     "postinstall": "max setup",
     "start": "max dev",
     "test": "umi test",
