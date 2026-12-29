@@ -9,7 +9,7 @@
  * 表现是页面 500、`xxx is not a function` 之类，很难排查。
  *
  * 做法：对每个 Next 应用，找出“服务端会打包的代码”所依赖的包里，提升版本与所需版本不一致的
- * 包名；这些包名必须出现在根目录 .npmrc 的 hoist-pattern 排除项里（`hoist-pattern[]=!包名`）。
+ * 包名；这些包名必须出现在 pnpm-workspace.yaml 的 hoistPattern 排除项里（`- '!包名'`）。
  *
  * 用法：pnpm check:hoist   —— 任何项目的依赖变动之后运行；有问题时退出码为 1。
  *       也可以把仓库目录作为参数传入（默认取本脚本所在的仓库）。
@@ -157,17 +157,21 @@ function add(map, name, why) {
   map.get(name).add(why)
 }
 
-// ---------- 与 .npmrc 的排除项对照 ----------
+// ---------- 与 pnpm-workspace.yaml 里 hoistPattern 的排除项对照 ----------
 const excluded = new Set()
-const npmrcPath = path.join(root, '.npmrc')
-if (fs.existsSync(npmrcPath)) {
-  for (const line of fs.readFileSync(npmrcPath, 'utf8').split('\n')) {
-    const m = line.trim().match(/^hoist-pattern(?:\[\])?\s*=\s*["']?!([^"'*]+)["']?$/)
-    if (m) excluded.add(m[1])
+{
+  let inHoistPattern = false
+  for (const raw of fs.readFileSync(path.join(root, 'pnpm-workspace.yaml'), 'utf8').split('\n')) {
+    if (!raw.trim() || raw.trim().startsWith('#')) continue
+    if (!/^\s/.test(raw)) inHoistPattern = /^hoistPattern:\s*$/.test(raw)
+    else if (inHoistPattern) {
+      const m = raw.match(/^\s+-\s*['"]?([^'"\s]+)['"]?\s*$/)
+      if (m && m[1].startsWith('!')) excluded.add(m[1].slice(1))
+    }
   }
 }
 
-console.log(`Next 应用：${nextApps.join('、')}；.npmrc 里的提升排除项：${excluded.size} 个`)
+console.log(`Next 应用：${nextApps.join('、')}；hoistPattern 里的提升排除项：${excluded.size} 个`)
 const names = [...atRisk.keys()].sort()
 if (!names.length) {
   console.log('没有发现“提升版本与所需版本不一致”的依赖，没有问题。')
@@ -187,7 +191,7 @@ if (notListed.length) {
     [
       '',
       `以上依赖中，${notListed.length} 个仍被提升，Next 的服务端构建可能因此用错版本：${notListed.join('、')}`,
-      '请在根目录 .npmrc 里为它们各加一行 `hoist-pattern[]=!<包名>`，然后重新执行 pnpm install。',
+      '请在 pnpm-workspace.yaml 的 hoistPattern 列表里为它们各加一行 `- \'!<包名>\'`，然后重新执行 pnpm install。',
     ].join('\n'),
   )
 }
@@ -195,7 +199,7 @@ if (listed.length) {
   console.log(
     [
       '',
-      `以下依赖已经在 .npmrc 里排除，但 node_modules 里仍然被提升，说明改完 .npmrc 后还没有重装：${listed.join('、')}`,
+      `以下依赖已经在 hoistPattern 里排除，但 node_modules 里仍然被提升，说明改完 pnpm-workspace.yaml 后还没有重装：${listed.join('、')}`,
       '请重新执行 pnpm install。',
     ].join('\n'),
   )

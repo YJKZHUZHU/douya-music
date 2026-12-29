@@ -1,15 +1,41 @@
 packages:
   - apps/web
   - apps/mobile
-  - apps/music-api
   - packages/*
 
-# 下面两项原样搬自 music-api/pnpm-workspace.yaml（该文件并入本文件后已删除）。
-# 它们是 pnpm 10+ 才识别的字段，当前固定的 pnpm 9.15.9 会忽略；
-# 保留在这里是为了将来升级 pnpm 时不丢失 music-api 的安装配置。
+# allowBuilds 是 pnpm 12 的依赖构建脚本白名单（pnpm 10 起默认不执行依赖的 install/postinstall 等脚本）。
+# core-js / core-js-pure / es5-ext：babel/umi 依赖链（@esbuild-kit/*）里的赞助提示脚本；esbuild：校验自身二进制。
 allowBuilds:
   core-js: true
+  core-js-pure: true
   es5-ext: true
+  esbuild: true
 
-minimumReleaseAgeExclude:
-  - '@neteasecloudmusicapienhanced/unblockmusic-utils@0.4.2'
+# permissions 是 pnpm 12 的包权限系统。dotenv 虽不是我们的直接依赖（umi 传递引入），
+# 但它自带面向 AI agent 的 dotenv/dotenvx 技能文件，项目用不到，明确拒绝以免安装时提示待审批。
+permissions:
+  dotenv:
+    skills: false
+
+# hoistPattern 原在根目录 .npmrc 里；pnpm 11 起不再从 .npmrc 读取这类设置（只认 auth/registry），
+# 随 pnpm 12 升级搬到此处。
+#
+# pnpm 默认会把依赖的副本“私有提升”到 node_modules/.pnpm/node_modules，供那些 require 了
+# 自己没有声明的依赖（幽灵依赖）的包使用。umi 的插件体系依赖这个行为，所以不能整体关闭。
+#
+# 但 Next.js（14.1.x）的服务端构建解析依赖时，会优先使用这个提升目录里的版本，找不到才回退到
+# 使用方自己声明的依赖。单项目安装时提升目录里只有本项目自己的版本，没有问题；在 workspace 里
+# 多个项目共用一个提升目录，会混入别的项目的依赖版本。实测 mobile 的服务端渲染因此拿到
+# web 的 ahooks@2.10.14，而不是 antd-mobile 依赖的 ahooks@3.7.10，页面全部 500。
+#
+# 下面的排除项 = “mobile 服务端会打包的代码所依赖的包”里，提升版本与所需版本不一致的那些。
+# 排除后 Next 会回退到使用方自己声明的依赖。
+# 改动任何项目的依赖之后，运行 `pnpm check:hoist` 检查这份名单是否仍然完整。
+hoistPattern:
+  - '*'
+  - '!@babel/runtime'
+  - '!ahooks'
+  - '!axios'
+  - '!intersection-observer'
+  - '!js-cookie'
+  - '!qs'
