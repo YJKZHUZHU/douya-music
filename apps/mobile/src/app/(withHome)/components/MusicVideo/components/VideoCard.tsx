@@ -11,6 +11,7 @@ import { MlogDetail } from "@/store/homePage"
 import { getMlogUrl, getMvUrl } from "@/api/url"
 import classNames from "classnames"
 import { tranNumber } from "@/utils/tranNumber"
+import { compressImg } from "@douya/utils"
 
 interface Props {
   item: MlogDetail
@@ -83,7 +84,7 @@ const VideoCard = (props: Props) => {
   const config = useMemo<IPlayerOptions>(() => {
     return {
       url,
-      poster: `${item.resource?.mlogBaseData?.coverUrl}?param=125y140`,
+      poster: compressImg(item.resource?.mlogBaseData?.coverUrl ?? "", [125, 140], 1),
       autoplay: true,
       ...commomConfig,
     }

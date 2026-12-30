@@ -1,0 +1,20 @@
+{
+  "name": "@douya/utils",
+  "version": "0.1.0",
+  "private": true,
+  "description": "豆芽音乐 web / mobile 共享的纯函数工具（零依赖，含歌词解析、封面取色、图片 CDN 参数等）",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./number": "./src/number.ts",
+    "./format": "./src/format.ts",
+    "./json": "./src/json.ts",
+    "./img": "./src/img.ts",
+    "./color": "./src/color.ts",
+    "./lyric": "./src/lyric.ts",
+    "./component": "./src/component.ts",
+    "./placeholder": "./src/placeholder.ts",
+    "./email": "./src/email.ts"
+  }
+}

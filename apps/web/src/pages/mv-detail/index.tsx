@@ -87,7 +87,8 @@ const MvDetail: FC = () => {
         [t || res.data.r]: res.data.url
       }))
 
-      setBr(t || res.data.r)
+      // 共享类型里 r 是 number，接口实际返回的就是清晰度枚举值
+      setBr((t || res.data.r) as BrlLevelEnum)
     } catch (error) {
       console.log("error", error)
     }

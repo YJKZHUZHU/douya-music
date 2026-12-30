@@ -22,20 +22,9 @@ export enum BrlLevelEnum {
   "1080p" = 1080
 }
 
-export interface IMvUrlRes {
-  id: number // 资源ID
-  url: string // 资源链接地址
-  r: BrlLevelEnum // 资源分辨率
-  size: number // 资源大小，单位字节
-  md5: string // 资源MD5校验值，可能为空
-  code: number // 子状态码，与外层code相同
-  expi: number // 过期时间，单位秒
-  fee: number // 费用，0表示免费
-  mvFee: number // MV费用，0表示免费
-  st: number // 状态码，0表示正常
-  promotionVo: null // 推广信息，可能为空
-  msg: string // 消息内容
-}
+// MV 播放地址类型已抽到 @douya/types（与 mobile 共享一份，r 统一为 number）
+import type {IMvUrlRes} from "@douya/types"
+export type {IMvUrlRes}
 
 export const mvUrl = (data: {id: string | number; t?: number}) => {
   return service<IMvUrlRes>(FetchEnum.mvUrl, data)

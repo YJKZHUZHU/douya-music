@@ -1,5 +1,7 @@
 import { EnumBlockCode, IBannerInfo, ICreatives, IRecommendedPlay, MlogDetail } from "@/store/homePage"
 import { IResp, service, cacheService } from "./index"
+// Banner / 推荐歌单类型已抽到 @douya/types（与 web 共享一份），这里用别名保持本文件内原名
+import type { Banner as IBanner, RecommendItem as IResourceItem } from "@douya/types"
 
 enum EnumFeatch {
   banner = "/banner",
@@ -12,34 +14,6 @@ enum EnumFeatch {
   homepage = "/homepage/block/page",
 }
 
-export interface IBanner {
-  adDispatchJson: string | null
-  adLocation: string | null
-  adSource: string | null
-  adid: string | null
-  encodeId: string | null
-  event: string | null
-  exclusive: boolean
-  extMonitor: string | null
-  extMonitorInfo: string | null
-  imageUrl: string
-  monitorBlackList: string | null
-  monitorClick: string | null
-  monitorClickList: string | null
-  monitorImpress: string | null
-  monitorImpressList: string | null
-  monitorType: string | null
-  program: string | null
-  scm: string | null
-  song: string | null
-  targetId: number
-  targetType: number
-  titleColor: string
-  typeTitle: string
-  url: string | null
-  video: string | null
-  pic: string
-}
 interface IBannerRes {
   banners: IBanner[]
 }
@@ -84,47 +58,6 @@ export const songs = (data: ISongsParams) => {
   return service.post<ISongsParams, IResp<ISongsResp>>(EnumFeatch.songs, data)
 }
 
-interface Creator {
-  avatarImgId: number // 创建者头像图片 ID
-  backgroundImgId: number // 创建者背景图片 ID
-  birthday: number // 创建者生日
-  city: number // 创建者所在城市
-  avatarUrl: string // 创建者头像链接
-  authStatus: number // 创建者认证状态
-  userType: number // 创建者用户类型
-  nickname: string // 创建者昵称
-  backgroundUrl: string // 创建者背景图片链接
-  gender: number // 创建者性别
-  accountStatus: number // 创建者账号状态
-  vipType: number // 创建者 VIP 类型
-  province: number // 创建者所在省份
-  remarkName: null // 创建者备注名
-  mutual: boolean // 是否互相关注
-  djStatus: number // DJ 状态
-  followed: boolean // 是否已关注
-  avatarImgIdStr: string // 创建者头像图片 ID 字符串
-  backgroundImgIdStr: string // 创建者背景图片 ID 字符串
-  detailDescription: string // 创建者详细描述
-  defaultAvatar: boolean // 是否默认头像
-  expertTags: null // 专家标签
-  description: string // 创建者描述
-  userId: number // 创建者用户 ID
-  signature: string // 创建者签名
-  authority: number // 创建者权限
-}
-export interface IResourceItem {
-  id: number // 推荐项 ID
-  type: number // 类型
-  name: string // 推荐项名称
-  copywriter: string // 复制文本
-  picUrl: string // 图片链接
-  playcount: number // 播放次数
-  createTime: number // 创建时间
-  creator: Creator // 创建者信息
-  trackCount: number // 音轨数
-  userId: number // 用户 ID
-  alg: string // 算法
-}
 interface IResourceResponseData {
   code: number // 响应码
   featureFirst: boolean // 特征优先

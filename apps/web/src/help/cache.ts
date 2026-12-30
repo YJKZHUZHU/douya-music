@@ -106,10 +106,5 @@ export const clearAppCache = (): number => {
   return bytes
 }
 
-/** 字节数格式化：B / KB / MB */
-export const formatBytes = (n: number): string => {
-  if (!n || n <= 0) return "0 B"
-  if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
-  return `${(n / 1024 / 1024).toFixed(2)} MB`
-}
+// 字节数格式化已抽到 @douya/utils（两端通用），这里 re-export 保持导入路径不变
+export {formatBytes} from "@douya/utils"

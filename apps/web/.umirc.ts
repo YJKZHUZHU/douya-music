@@ -16,6 +16,9 @@ export default defineConfig({
   model: {},
   initialState: {},
   request: {},
+  // @douya/utils 是 workspace 里的 TS 源码包（node_modules 下的 .ts 默认不过 babel），
+  // 需要显式加入 babel 处理
+  extraBabelIncludes: ["@douya/utils"],
   extraBabelPlugins: [IS_PROD ? "transform-remove-console" : ""],
   locale: {
     // default zh-CN

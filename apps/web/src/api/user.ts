@@ -2,16 +2,8 @@
 
 import {EnumLocalStorage, getItem} from "@/help/cache"
 import {service} from "@/help/server"
-import {
-  AccountData,
-  IAccountInfo,
-  IAllPlayRecordItem,
-  ISongListItem,
-  ISubCountInfo,
-  IUserInfo,
-  IVipInfo,
-  ProfileData
-} from "@/store/user"
+import {IAccountInfo, IAllPlayRecordItem, ISongListItem, ISubCountInfo, IUserInfo, IVipInfo} from "@/store/user"
+import type {IAnonimousResp, ILoginRes} from "@douya/types"
 
 enum FetchEnum {
   loginByEmail = "/login",
@@ -32,12 +24,6 @@ enum FetchEnum {
   like = "/like"
 }
 
-interface ILoginRes {
-  code: number // 状态码
-  account: AccountData // 账户信息
-  profile: ProfileData // 用户资料信息
-}
-
 export const accountDetail = () => {
   return service<IAccountInfo>(FetchEnum.accountDetail, {cookie: getItem(EnumLocalStorage.cookie)})
 }
@@ -50,11 +36,6 @@ export const loginStatus = () => {
   return service<ILoginRes>(FetchEnum.loginStatus, {cookie: getItem(EnumLocalStorage.cookie)})
 }
 
-interface IAnonimousResp {
-  cookie: string
-  createTime: number
-  userId: number
-}
 /** 游客登录 */
 export const anonimous = () => {
   return service<IAnonimousResp>(FetchEnum.anonimous)

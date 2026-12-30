@@ -5,65 +5,43 @@ import dayjs from "dayjs"
 import calendar from "dayjs/plugin/calendar"
 import {IAllPlayRecordItem} from "@/store/user"
 import {PlayerModeEnum} from "@/store/player"
+import {
+  chunkArray,
+  createRandomId,
+  formatCommentNumber,
+  formatName,
+  formatSeconds,
+  generateIndex,
+  itemInfo,
+  removeRepeat,
+  tranNumber
+} from "@douya/utils"
+import type {ArInterface} from "@douya/utils"
 
 dayjs.extend(calendar)
 
-export interface ArInterface {
-  alias?: any[]
-  id?: number | string
-  name?: string
-  tns?: any[]
-  [propsName: string]: any
-}
-export interface PlayRecordItem {
+// 与 mobile 共享的通用纯函数已抽到 @douya/utils，类里的静态字段只是转发，
+// 全仓 `Utils.xxx` 的调用形态保持不变
+export type {ArInterface, CatListItemInterface, CatListInterface} from "@douya/utils"
+
+interface PlayRecordItem {
   name?: string
   ar?: ArInterface[]
   time?: number
   id?: number
   [propName: string]: any
 }
-export interface CatListItemInterface {
-  activity: boolean
-  category: number
-  hot: boolean
-  imgId: number
-  imgUrl: any
-  name: string
-  resourceCount: number
-  resourceType: number
-  type: number
-  [props: string]: any
-}
-export interface CatListInterface {
-  name: string
-  list: CatListItemInterface[]
-}
 
 class Utils {
-  /**
-   * 数字转整数 如 100000 转为10万
-   * @param { } num
-   * @param {需要保留的小数位数} point
-   */
-  static tranNumber(num: number | undefined, point: number = 2) {
-    if (!num) return num
-    // 将数字转换为字符串,然后通过split方法用.分隔,取到第0个
-    const numStr = num?.toString().split(".")[0]
-    if (numStr?.length < 6) {
-      // 判断数字有多长,如果小于6,,表示10万以内的数字,让其直接显示
-      return numStr
-    } else if (numStr.length >= 6 && numStr.length <= 8) {
-      // 如果数字大于6位,小于8位,让其数字后面加单位万
-      const decimal = numStr.substring(numStr.length - 4, numStr.length - 4 + point)
-      // 由千位,百位组成的一个数字
-      return parseInt(String(num / 10000), 10) + "万"
-      // return parseFloat(parseInt((String(num / 10000)), 10) + '.' + decimal) + '万'
-    } else if (numStr.length > 8) {
-      // 如果数字大于8位,让其数字后面加单位亿
-      const decimal = numStr.substring(numStr.length - 8, numStr.length - 8 + point)
-      return parseFloat(parseInt(String(num / 100000000), 10) + "." + decimal) + "亿"
-    }
-  }
+  static tranNumber = tranNumber
+  static formatSeconds = formatSeconds
+  static generateIndex = generateIndex
+  static createRandomId = createRandomId
+  static itemInfo = itemInfo
+  static formatName = formatName
+  static removeRepeat = removeRepeat
+  static formatCommentNumber = formatCommentNumber
+  static chunkArray = chunkArray
 
   static setTheme(theme: string) {
     store.setStorage("theme", theme)
@@ -81,71 +59,14 @@ class Utils {
     body.className = `body-wrap-${theme}` // 切换自定义组件的主题
     // if (styleLink) {//假如存在id为theme 的link标签，直接修改其href
     //   // styleLink.href = `/theme/${theme}.css`  // 切换 antd 组件主题
-    //   body.className = `body-wrap-${theme}`  // 切换自定义组件的主题
-    // } else { // 不存在的话，则新建一个
-    //   styleLink = document.createElement('link')
-    //   styleLink.type = 'text/css'
-    //   styleLink.rel = 'stylesheet'
-    //   styleLink.id = 'theme'
-    //   styleLink.href = `/theme/${theme}.css`  // 切换 antd 组件主题
-    //   body.className = `body-wrap-${theme}`  // 切换自定义组件的主题
+    //   // styleLink = document.createElement('link')
+    //   // styleLink.type = 'text/css'
+    //   // styleLink.rel = 'stylesheet'
+    //   // styleLink.id = 'theme'
+    //   // styleLink.href = `/theme/${theme}.css`  // 切换 antd 组件主题
+    //   // body.className = `body-wrap-${theme}`  // 切换自定义组件的主题
     // }
     // document.body.append(styleLink)
-  }
-
-  static formatSeconds(ms: number) {
-    if (!ms) return "00:00"
-    const totalSeconds = Math.floor(ms / 1000)
-    const hours = Math.floor(totalSeconds / 3600)
-    const minutes = Math.floor((totalSeconds % 3600) / 60)
-    const seconds = totalSeconds % 60
-    const pad = (num: number) => num.toString().padStart(2, "0")
-
-    const result = [hours, minutes, seconds]
-      .filter((item, index) => {
-        if (index === 0 && item === 0) return false
-        return true
-      })
-      .map((item) => pad(item))
-
-    return result.join(":") || "00:00"
-  }
-
-  static generateIndex(index: number) {
-    if (index < 9) {
-      return `0${index + 1}`
-    }
-    return index + 1
-  }
-
-  //生成随机不重复ID
-  static createRandomId() {
-    return (
-      (Math.random() * 10000000).toString(16).substr(0, 4) +
-      "-" +
-      new Date().getTime() +
-      "-" +
-      Math.random().toString().substr(2, 5)
-    )
-  }
-
-  //动态/评论正文的 json 解析缓存。
-  //rc-virtual-list 滚动时会对每个可见行反复调用渲染函数，原先直接 JSON.parse(item.json)
-  //等于每帧重复解析同一份大对象；另外脏数据会让渲染期抛异常直接白屏。
-  //用 WeakMap 按行对象缓存，随列表回收自动释放。
-  private static jsonCache = new WeakMap<object, any>()
-  static itemInfo<T = any>(item?: {json?: string}): T | null {
-    if (!item) return null
-    const hit = this.jsonCache.get(item)
-    if (hit !== undefined) return hit
-    let parsed: any = null
-    try {
-      parsed = item.json ? JSON.parse(item.json) : null
-    } catch (error) {
-      parsed = null
-    }
-    this.jsonCache.set(item, parsed)
-    return parsed as T
   }
 
   //评论时间格式化
@@ -160,15 +81,6 @@ class Utils {
     })
   }
 
-  //歌手序列化['华晨宇'，'张杰] -> 华晨宇/张杰
-
-  static formatName(name: ArInterface[], link = "/", target = "name") {
-    return name
-      ?.map((item) => {
-        return item[target]
-      })
-      .join(link)
-  }
   //播放列表
 
   static formatPlayRecord(data: PlayRecordItem[]) {
@@ -192,23 +104,6 @@ class Utils {
     })
   }
 
-  // 数组对象去重
-  static removeRepeat(source: any[], target: string) {
-    let hash: any = {}
-    return source.reduce(function (memo, item) {
-      hash[item[target]] ? "" : (hash[item[target]] = true && memo.push(item))
-      return memo
-    }, [])
-  }
-
-  //评论数格式化
-  static formatCommentNumber(commentNumber: number): string | number {
-    if (commentNumber < 999) return commentNumber
-    if (commentNumber >= 100000) return "10w+"
-    // 原来 1000~100000 全部落到最后的 "999+"，1 万条评论也显示 999+
-    if (commentNumber >= 10000) return `${Math.floor(commentNumber / 10000)}w+`
-    return "999+"
-  }
   static findIndex(source: any[], target: number | string, playMode: PlayerModeEnum) {
     let result = -1
     const index = source.findIndex((item) => item.id === target)
@@ -227,34 +122,8 @@ class Utils {
     }
     return result
   }
-
-  static chunkArray<T>(array: T[], chunkSize: number) {
-    let chunks = []
-    for (let i = 0; i < array.length; i += chunkSize) {
-      chunks.push({key: i, list: array.slice(i, i + chunkSize)})
-    }
-    return chunks
-  }
 }
 
-export const formatCatList = (sub: CatListItemInterface[], categories: any): CatListInterface[] => {
-  let result: CatListInterface[] = []
-  Object.keys(categories).forEach((item) => {
-    result.push({
-      name: categories[item],
-      list: sub.filter((items) => +items.category === +item)
-    })
-  })
-  return result
-}
-
-export function removeNewlines(str: string): string {
-  return str.replace(/[\r\n]/g, "")
-}
-
-export function generateNumber(length: number) {
-  if (length <= 0) return 0
-  return Math.floor(Math.random() * length)
-}
+export {generateNumber, removeNewlines, formatCatList} from "@douya/utils"
 
 export default Utils

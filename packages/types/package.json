@@ -1,0 +1,14 @@
+{
+  "name": "@douya/types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "豆芽音乐 web / mobile 共享的领域类型与接口返回类型",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  }
+}

@@ -1,5 +1,6 @@
-import { AccountData, IAccountInfo, IUserInfo, IVipInfo, ProfileData } from "@/store/user"
+import { IAccountInfo, IUserInfo, IVipInfo } from "@/store/user"
 import { service, IResp,cacheService } from "./index"
+import type { IAnonimousResp, ILoginRes } from "@douya/types"
 
 enum FetchEnum {
   loginByEmail = "/login",
@@ -35,12 +36,6 @@ export const loginByPhone = (data: IloginByPhoneParams) => {
   return service.post(FetchEnum.loginByPhone, data)
 }
 
-interface ILoginRes {
-  code: number // 状态码
-  account: AccountData // 账户信息
-  profile: ProfileData // 用户资料信息
-}
-
 export const loginStatus = () => {
   return cacheService.post<unknown, IResp<ILoginRes>>(FetchEnum.loginStatus)
 }
@@ -53,11 +48,6 @@ export const accountDetail = () => {
   return service.post<unknown, IResp<IAccountInfo>>(FetchEnum.accountDetail)
 }
 
-interface IAnonimousResp {
-  cookie: string
-  createTime: number
-  userId: number
-}
 /** 游客登录 */
 export const anonimous = () => {
   return service.post<unknown, IResp<IAnonimousResp>>(FetchEnum.anonimous)

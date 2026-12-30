@@ -5,7 +5,7 @@ const nextConfig = {
   sassOptions: {
     includePaths: [path.join(__dirname, "src")],
   },
-  transpilePackages: ["antd-mobile"],
+  transpilePackages: ["antd-mobile", "@douya/utils"],
   reactStrictMode: false, // 关闭该特性，nextjs 18 useEffect 会执行两次
   images: {
     // domains: ["p1.music.126.net", "p5.music.126.net", "p6.music.126.net"],
@@ -32,7 +32,7 @@ const nextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://api.douya-music.top/:path*",
+        destination: "http://localhost:3000/:path*",
       },
     ]
   },

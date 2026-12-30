@@ -1,21 +1,7 @@
 /**
  * @format
- * @description 图片压缩
- * @param url 图片URL
- * @param size 图片尺寸 [width,height]
- * @param multiple 倍数
- * @returns
+ * @description 图片压缩（网易云 CDN ?param=WxH）
+ * 已抽到 @douya/utils（mobile 的 VideoCard 也用同一份），这里 re-export 保持导入路径不变
  */
 
-export function compressImg(
-  url: string,
-  size: [number, number] | false = false,
-  multiple: number = 2
-) {
-  if (typeof size === "boolean") {
-    return url
-  }
-  const [width, height] = size
-
-  return `${url}?param=${parseInt(String(width * multiple))}y${parseInt(String(height * multiple))}`
-}
+export {compressImg} from "@douya/utils"

@@ -170,13 +170,9 @@ export function createNoCacheRequestFunction(service: AxiosInstance) {
   return service
 }
 
-export interface IResp<T = Record<string, string>> {
-  code: string
-  message: string
-  msg?: string
-  success: boolean
-  data: T
-}
+// IResp 已抽到 @douya/types（与 web 共享一份），这里 re-export 保持原导入路径不变
+import type { IResp } from "@douya/types"
+export type { IResp }
 
 export interface IPageRecord<T = Record<string, string>> {
   current: number

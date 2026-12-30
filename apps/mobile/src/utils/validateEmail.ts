@@ -1,5 +1,2 @@
-export function validateEmail(email: string) {
-  // 邮箱验证正则
-  const reg = /^[A-Za-z0-9]+([_\.][A-Za-z0-9]+)*@([A-Za-z0-9\-]+\.)+[A-Za-z]{2,6}$/
-  return reg.test(email)
-}
+// 已抽到 @douya/utils（与 web 共享一份），这里 re-export 保持导入路径不变
+export { validateEmail } from "@douya/utils"

@@ -21,6 +21,8 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@douya/types": "workspace:*",
+    "@douya/utils": "workspace:*",
     "@vercel/analytics": "^1.2.2",
     "ahooks": "^2.10.0",
     "antd": "^6.7.4",

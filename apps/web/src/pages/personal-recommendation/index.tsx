@@ -28,7 +28,7 @@ const PersonalRecommendation = () => {
   const getSongInfo = useGetSongInfo()
   const carouseData = useCarouseData()
 
-  const onPlay = (id: number | string, targetType: EnumTargetType) => {
+  const onPlay = (id: number | string, targetType: number) => {
     if (targetType === EnumTargetType.song) {
       return getSongInfo(Number(id))
     }

@@ -300,20 +300,8 @@ export const mlogToVideo = (data: { id: string | number }) => {
   return service.post<unknown, IResp<string>>(EnumFeatch.mlogToVideo, data)
 }
 
-interface IMvUrlRes {
-  id: number // 视频ID
-  url: string // 视频URL地址
-  r: number // 分辨率，例如1080p
-  size: number // 文件大小，单位为字节
-  md5: string // 文件的MD5值，用于校验文件完整性
-  code: number // 内部状态码，通常与最外层的code相同
-  expi: number // 过期时间，单位为秒
-  fee: number // 费用，0表示免费
-  mvFee: number // MV视频的费用，0表示免费
-  st: number // 状态码，0通常表示正常
-  promotionVo: any | null // 推广信息，具体结构未知，这里使用any类型
-  msg: string // 消息描述，通常用于显示给用户的信息
-}
+// MV 播放地址类型已抽到 @douya/types（与 web 共享一份）
+import type { IMvUrlRes } from "@douya/types"
 
 /**
  *

@@ -49,7 +49,7 @@ const Recommend = () => {
     fetchDaily()
   }, [])
 
-  const onBannerPlay = (targetId: number, targetType: EnumTargetType) => {
+  const onBannerPlay = (targetId: number, targetType: number) => {
     if (targetType === EnumTargetType.song) return getSongInfo(Number(targetId))
     if (targetType === EnumTargetType.playList) return history.push(`/playList/${targetId}`)
     if (targetType === EnumTargetType.dvd) return history.push(`/album?id=${targetId}`)
