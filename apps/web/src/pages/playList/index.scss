@@ -1,0 +1,766 @@
+/** @format */
+
+/* ============================================================================
+ * 歌单页重构 —— 交互设计稿（网易云 Mac 歌单页 × 豆芽 token）对应实现。
+ *
+ * 色值 / 圆角 / 缓动全部取自 theme/tokens.scss 的同名变量（--accent / --accent-grad /
+ * --surface / --surface-2 / --hover-bg / --text-* / --border-weak / --r-* / --ease-apple），
+ * 本文件不引入新的硬编码主题色；深浅外观跟随 html[data-theme] 自动切换。
+ *
+ * 类名统一 pl- 前缀（bare import 全局样式，避免与其它页面冲突）。
+ * ========================================================================== */
+
+/* 页面级环境光色标：与全局 --amb1/2 同一套 @property 注册方式，
+   注册后才能参与 transition，歌单换封面时头部氛围光 900ms 包滑过渡 */
+@property --pl-amb1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(22, 153, 135, 0.14);
+}
+@property --pl-amb2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(22, 153, 135, 0.08);
+}
+
+/* ---------- 页面卡片（对齐项目页面容器：rounded-20 surface） ---------- */
+.pl-page {
+  /* 取色失败时的回退默认值：浅色从 accent 派生的极淡氛围光 */
+  --pl-amb1: rgba(22, 153, 135, 0.14);
+  --pl-amb2: rgba(22, 153, 135, 0.08);
+
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1px solid var(--border-weak);
+}
+
+html[data-theme="dark"] .pl-page {
+  --pl-amb1: rgba(22, 153, 135, 0.26);
+  --pl-amb2: rgba(22, 153, 135, 0.16);
+}
+
+/* ---------- Z1 沉浸头：封面取色环境光 ---------- */
+.pl-hero {
+  position: relative;
+  padding: 26px 28px 8px;
+  border-radius: 20px 20px 0 0;
+  background:
+    radial-gradient(90% 130% at 0% -30%, var(--pl-amb1), transparent 62%),
+    radial-gradient(70% 120% at 100% -40%, var(--pl-amb2), transparent 60%),
+    var(--surface);
+  transition: --pl-amb1 900ms var(--ease-apple), --pl-amb2 900ms var(--ease-apple);
+}
+
+.pl-hero-grid {
+  display: flex;
+  gap: 24px;
+}
+
+/* 封面：208 圆角块 + 播放数徽章 + hover 播放遮罩 */
+.pl-cover-wrap {
+  position: relative;
+  width: 208px;
+  height: 208px;
+  flex-shrink: 0;
+  border-radius: var(--r-l);
+}
+
+.pl-cover-img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-l);
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+}
+
+.pl-cover-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.pl-cover-hover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--r-l);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-apple);
+}
+
+.pl-cover-wrap:hover .pl-cover-hover {
+  opacity: 1;
+}
+
+.pl-big-play {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 50%, transparent);
+  transform: scale(0.86);
+  transition: transform 260ms var(--ease-apple);
+}
+
+.pl-cover-wrap:hover .pl-big-play {
+  transform: scale(1);
+}
+
+/* ---------- Z2 标题区 / Z3 信息区 ---------- */
+.pl-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+.pl-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* 「歌单」徽标：红色 Tag → 主题渐变实底（12px / r-s） */
+.pl-type-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--r-s);
+  background: var(--accent-grad);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pl-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.35;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-edit {
+  flex-shrink: 0;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text-sub);
+  transition: color 160ms var(--ease-apple);
+}
+
+.pl-edit:hover {
+  color: var(--accent);
+}
+
+.pl-meta {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.pl-meta-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pl-nick {
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pl-nick:hover {
+  filter: brightness(1.12);
+}
+
+.pl-date {
+  color: var(--text-mute);
+}
+
+.pl-tags-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pl-tags-row .ant-tag {
+  margin-inline-end: 0;
+  cursor: pointer;
+}
+
+.pl-desc {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 20px;
+  max-width: 720px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.pl-desc.expanded {
+  -webkit-line-clamp: 4;
+}
+
+.pl-caret {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 6px;
+  color: var(--text-mute);
+  cursor: pointer;
+  font-size: 12px;
+  transition: color 160ms var(--ease-apple);
+}
+
+.pl-caret:hover {
+  color: var(--accent);
+}
+
+/* ---------- Z5 操作区：渐变分体胶囊 + 次级胶囊 ---------- */
+.pl-actions {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pl-pill-btn-main {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 21px;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.pl-pill-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 21px 0 0 21px;
+  background: var(--accent-grad);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 160ms var(--ease-apple), transform 160ms var(--ease-apple);
+}
+
+.pl-pill-main:hover {
+  filter: brightness(1.06);
+}
+
+.pl-pill-main:active {
+  transform: scale(0.98);
+}
+
+.pl-pill-main .tri {
+  width: 0;
+  height: 0;
+  border-left: 9px solid currentColor;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+
+/* 分体「＋」段：仅追加、不弹替换确认 */
+.pl-pill-main-add {
+  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 21px 21px 0;
+  background: color-mix(in srgb, var(--accent) 82%, #000 0%);
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 160ms var(--ease-apple);
+}
+
+.pl-pill-main-add:hover {
+  filter: brightness(1.1);
+}
+
+.pl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 19px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-weak);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 160ms var(--ease-apple), background-color 160ms var(--ease-apple),
+    color 160ms var(--ease-apple), border-color 160ms var(--ease-apple);
+}
+
+.pl-pill:hover {
+  background: var(--hover-bg);
+  color: var(--text-strong);
+}
+
+.pl-pill:active {
+  transform: scale(0.97);
+}
+
+.pl-pill .cnt {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* 已收藏态：accent 描边浅底 */
+.pl-pill.subscribed {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* ---------- Z6 Tabs + 歌单内搜索（sticky 玻璃条） ---------- */
+.pl-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: 52px;
+  padding: 0 28px;
+  margin-top: 14px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-top: 1px solid var(--border-weak);
+  border-bottom: 1px solid var(--border-weak);
+}
+
+.pl-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  font-size: 14px;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+  transition: color 200ms var(--ease-apple);
+}
+
+.pl-tab-n {
+  font-size: 12px;
+  color: var(--text-mute);
+  font-weight: 500;
+}
+
+.pl-tab:hover {
+  color: var(--text-strong);
+}
+
+.pl-tab.active {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.pl-tab.active .pl-tab-n {
+  color: var(--accent);
+}
+
+/* accent 下划线 ink bar：240ms 缩放过渡 */
+.pl-tab-ink {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--accent-grad);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 240ms var(--ease-apple), opacity 240ms var(--ease-apple);
+}
+
+.pl-tab.active .pl-tab-ink {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.pl-tabs-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 200px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-weak);
+  transition: width 260ms var(--ease-apple), border-color 200ms var(--ease-apple),
+    background-color 200ms var(--ease-apple);
+}
+
+.pl-tabs-search:focus-within {
+  width: 260px;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--surface);
+}
+
+.pl-tabs-search .anticon {
+  font-size: 14px;
+  color: var(--text-mute);
+  flex-shrink: 0;
+}
+
+.pl-tabs-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text-strong);
+}
+
+.pl-tabs-search input::placeholder {
+  color: var(--text-mute);
+}
+
+.pl-search-clear {
+  color: var(--text-mute);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+}
+
+.pl-search-clear:hover {
+  color: var(--text-strong);
+}
+
+/* ---------- Z7 歌曲表 ---------- */
+.pl-thead {
+  position: sticky;
+  top: 52px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 230px 72px 84px;
+  height: 40px;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 12.5px;
+  color: var(--text-mute);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-weak);
+}
+
+.pl-col-fav {
+  text-align: center;
+}
+
+.pl-col-dur {
+  text-align: right;
+  padding-right: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-rows {
+  margin: 0 16px 16px;
+}
+
+.pl-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 230px 72px 84px;
+  align-items: center;
+  height: 56px;
+  padding: 0 12px;
+  border-radius: var(--r-m);
+  cursor: default;
+  transition: background-color 120ms var(--ease-apple);
+}
+
+.pl-row:hover {
+  background: var(--hover-bg) !important;
+}
+
+/* 播放中行：标题转 accent */
+.pl-row.playing .pl-t-name,
+.pl-row.playing .pl-t-name .hl {
+  color: var(--accent);
+}
+
+/* 序号 / hover ▶ / 播放中均衡条 */
+.pl-row-idx {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.pl-no {
+  font-size: 13px;
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-hover-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-strong);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 140ms var(--ease-apple), transform 180ms var(--ease-apple);
+}
+
+.pl-row:hover .pl-no {
+  opacity: 0;
+}
+
+.pl-row:hover .pl-hover-play {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.pl-row.playing .pl-no,
+.pl-row.playing:hover .pl-hover-play {
+  opacity: 0 !important;
+}
+
+.pl-eqbars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+}
+
+.pl-eqbars i {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: pl-eq 900ms ease-in-out infinite;
+}
+
+.pl-eqbars i:nth-child(1) {
+  height: 12px;
+  animation-delay: -200ms;
+}
+
+.pl-eqbars i:nth-child(2) {
+  height: 17px;
+  animation-delay: -600ms;
+}
+
+.pl-eqbars i:nth-child(3) {
+  height: 9px;
+  animation-delay: -400ms;
+}
+
+@keyframes pl-eq {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* 暂停：均衡条静止在半程（paused 类挂在 .pl-eqbars 上，由订阅 isPlay 的 EqBars 控制，
+   避免暂停状态进 Row 让整表跟着重渲染） */
+.pl-eqbars.paused i {
+  animation-play-state: paused;
+  transform: scaleY(0.45);
+}
+
+/* 两行式标题单元：第一行 标题+别名+徽章，第二行 歌手 */
+.pl-t-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pl-t-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pl-t-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pl-t-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.pl-t-alias {
+  font-size: 12px;
+  color: var(--text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 40%;
+}
+
+.pl-t-artist {
+  font-size: 12.5px;
+  color: var(--text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 专辑列：hover 时行尾操作浮层压在专辑尾部，需要让出空间 */
+.pl-t-album {
+  font-size: 13px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  padding-right: 14px;
+  transition: color 160ms var(--ease-apple), padding-right 200ms var(--ease-apple);
+}
+
+.pl-t-album:hover {
+  color: var(--text-strong);
+}
+
+.pl-row:hover .pl-t-album {
+  padding-right: 64px;
+}
+
+/* 喜欢列居中；心形统一主题色 */
+.pl-col-fav-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 行尾 hover 操作：＋入队 / ⋯更多 */
+.pl-row-actions {
+  position: absolute;
+  right: 84px;
+  top: 0;
+  bottom: 0;
+  width: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-right: 4px;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 160ms var(--ease-apple), transform 200ms var(--ease-apple);
+}
+
+.pl-row:hover .pl-row-actions {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.pl-row-act {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-apple), color 160ms var(--ease-apple);
+}
+
+.pl-row-act:hover {
+  background: var(--hover-bg);
+  color: var(--text-strong);
+}
+
+/* loading 骨架行 */
+.pl-skel-row {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  height: 56px;
+  border-radius: var(--r-m);
+}
+
+.pl-skel-row .ant-skeleton {
+  width: 100%;
+}
